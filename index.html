@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>NAIRR Task Navigator</title>
+  <style>
+    :root {
+      font-family: system-ui, sans-serif;
+      color: #14233c;
+      background: #f2f5fa;
+      --ink: #14233c;
+      --muted: #45546d;
+      --link: #204d9c;
+      --border: #d4deed;
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; line-height: 1.5; }
+    .wrap { width: min(100% - 2rem, 65rem); margin-inline: auto; }
+    header { background: #132748; color: #fff; padding-block: 2.8rem 3rem; }
+    h1 { margin: 0; font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.12; letter-spacing: -.045em; }
+    header p { color: #dce7fb; margin: .65rem 0 0; }
+    main { display: grid; grid-template-columns: minmax(14rem, .85fr) minmax(0, 1.7fr); gap: 1.4rem; padding-block: 1.75rem; align-items: start; }
+    h2 { font-size: 1.3rem; line-height: 1.25; margin: 0 0 .9rem; }
+    h3 { font-size: 1rem; margin: 0; }
+    p { margin: .25rem 0 .75rem; }
+    a { color: var(--link); text-underline-offset: .22em; }
+    :focus-visible { outline: 3px solid #315de4; outline-offset: 3px; }
+
+    .tasks { display: grid; gap: .45rem; }
+    .tasks a {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .7rem;
+      min-height: 2.9rem;
+      padding: .6rem .8rem;
+      color: var(--ink);
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: .45rem;
+      font-weight: 650;
+      text-decoration: none;
+    }
+    .tasks a:hover { border-color: #5a77a5; }
+    .tasks a[aria-current] { background: #e4edff; border-color: #315da1; color: #173c7a; }
+    .tasks span { color: var(--link); }
+
+    .panel { padding: clamp(1rem, 3vw, 1.7rem); background: #fff; border: 1px solid var(--border); border-radius: .75rem; }
+    .panel p { color: var(--muted); }
+    .panel p:last-child { margin-bottom: 0; }
+    .steps { display: grid; gap: .9rem; padding-left: 1.75rem; margin: 1.1rem 0 0; }
+    .steps li { padding-left: .25rem; }
+    .steps li::marker { color: var(--link); font-weight: 700; }
+    .steps p { margin: .15rem 0 0; }
+    .field { display: grid; gap: .35rem; margin-top: 1rem; }
+    .field label { font-weight: 650; }
+    select {
+      width: min(100%, 24rem);
+      min-height: 2.7rem;
+      padding: .4rem .6rem;
+      border: 1px solid #8395b3;
+      border-radius: .35rem;
+      color: var(--ink);
+      background: #fff;
+      font: inherit;
+    }
+    .match { margin-top: .75rem; padding: .75rem; background: #edf3ff; border-left: 3px solid #426ab5; border-radius: .2rem; }
+    footer { color: var(--muted); font-size: .85rem; padding-bottom: 1.5rem; }
+
+    @media (max-width: 44rem) {
+      header { padding-block: 2rem; }
+      main { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <h1>NAIRR Task Navigator</h1>
+      <p>Find your next step for research computing.</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <nav aria-labelledby="task-title">
+      <h2 id="task-title">What do you want to do?</h2>
+      <div class="tasks">
+        <a href="#learn">Learn about NAIRR <span aria-hidden="true">→</span></a>
+        <a href="#find">Find a computing resource <span aria-hidden="true">→</span></a>
+        <a href="#apply">Apply for an allocation <span aria-hidden="true">→</span></a>
+        <a href="#start">Use an existing allocation <span aria-hidden="true">→</span></a>
+        <a href="#contact">Talk to someone <span aria-hidden="true">→</span></a>
+      </div>
+    </nav>
+
+    <div class="panel" aria-live="polite">
+      <section id="home" data-route>
+        <h2>Choose a task to see your route</h2>
+        <p>Each route includes practical steps and links to the provider or program that can help.</p>
+      </section>
+
+      <section id="learn" data-route hidden>
+        <h2>Learn about NAIRR</h2>
+        <ol class="steps">
+          <li><h3>Start with the program overview</h3><p>The National AI Research Resource brings together computing and other resources for AI research. See current offerings at the <a href="https://nairrpilot.org/">NAIRR Pilot</a>.</p></li>
+          <li><h3>Pick your next step</h3><p><a href="#find">Look for a computing resource</a> or <a href="#apply">review application routes</a>.</p></li>
+        </ol>
+      </section>
+
+      <section id="find" data-route hidden>
+        <h2>Find a computing resource</h2>
+        <ol class="steps">
+          <li>
+            <h3>Describe your workload</h3>
+            <div class="field">
+              <label for="workload">What will you run?</label>
+              <select id="workload">
+                <option value="">Choose a workload</option>
+                <option value="gpu">GPU training or inference</option>
+                <option value="cpu">CPU simulation or data analysis</option>
+              </select>
+            </div>
+            <div class="match" id="match" hidden>
+              <h3>Example candidate: PSC Bridges-2</h3>
+              <p id="match-description"></p>
+              <a href="https://www.psc.edu/resources/bridges-2/">Review PSC Bridges-2</a>
+            </div>
+          </li>
+          <li><h3>Confirm how to request access</h3><p>Check the resource listing for its application route and current availability, then <a href="#apply">prepare your request</a>.</p></li>
+        </ol>
+      </section>
+
+      <section id="apply" data-route hidden>
+        <h2>Apply for an allocation</h2>
+        <ol class="steps">
+          <li><h3>Identify the application route</h3><p>For a NAIRR request, follow the current instructions on the <a href="https://nairrpilot.org/">NAIRR Pilot</a> site. If your chosen resource directs you to ACCESS, use <a href="https://allocations.access-ci.org/">ACCESS Allocations</a>.</p></li>
+          <li><h3>Prepare your request</h3><p>Summarize the research goal, software, expected compute and storage needs, and why the resource fits. Confirm the eligibility and submission requirements for the route you chose.</p></li>
+        </ol>
+      </section>
+
+      <section id="start" data-route hidden>
+        <h2>Use an existing allocation</h2>
+        <ol class="steps">
+          <li><h3>Find the system named in your award</h3><p>Follow the provider’s account setup and login instructions. For Bridges-2, start with the <a href="https://www.psc.edu/resources/bridges-2/">PSC Bridges-2 resource page</a>.</p></li>
+          <li><h3>Run a small first job</h3><p>Use the system’s sample job to confirm your account, software environment, and allocation. If you get stuck, <a href="#contact">find the right support contact</a>.</p></li>
+        </ol>
+      </section>
+
+      <section id="contact" data-route hidden>
+        <h2>Talk to someone</h2>
+        <ol class="steps">
+          <li><h3>Choose the team that can help</h3><p>For NAIRR program and application questions, start at the <a href="https://nairrpilot.org/">NAIRR Pilot</a>. For an ACCESS award or service issue, use <a href="https://support.access-ci.org/">ACCESS Support</a>. For a Bridges-2 system question, follow the support directions on the <a href="https://www.psc.edu/resources/bridges-2/">PSC Bridges-2 page</a>.</p></li>
+          <li><h3>Include the details they need</h3><p>Name the resource and describe what you were trying to do. Include the job ID and relevant error message if you have them.</p></li>
+        </ol>
+      </section>
+    </div>
+  </main>
+  <footer class="wrap">Prototype with example pathways. Confirm current requirements with the program or provider.</footer>
+
+  <noscript>
+    <p class="wrap">Enable JavaScript to use the navigator, or visit the <a href="https://nairrpilot.org/">NAIRR Pilot</a> directly.</p>
+  </noscript>
+
+  <script>
+    const routes = Array.from(document.querySelectorAll('[data-route]'));
+    const taskLinks = document.querySelectorAll('.tasks a');
+    const workload = document.querySelector('#workload');
+    const match = document.querySelector('#match');
+    const matchDescription = document.querySelector('#match-description');
+    const descriptions = new Map([
+      ['gpu', 'Check the available GPU types, memory, and software stack against your model.'],
+      ['cpu', 'Check core counts, node memory, and supported software against your simulation or analysis.'],
+    ]);
+
+    function renderRoute() {
+      const [requestedRoute, requestedWorkload] = window.location.hash.slice(1).split('/');
+      const selectedRoute = routes.find(route => route.id === requestedRoute) ?? routes[0];
+
+      for (const route of routes) {
+        route.hidden = route !== selectedRoute;
+      }
+      for (const link of taskLinks) {
+        if (link.hash === '#' + selectedRoute.id) {
+          link.setAttribute('aria-current', 'location');
+        } else {
+          link.removeAttribute('aria-current');
+        }
+      }
+
+      const selectedWorkload = selectedRoute.id === 'find' && descriptions.has(requestedWorkload)
+        ? requestedWorkload
+        : '';
+      workload.value = selectedWorkload;
+      match.hidden = selectedWorkload === '';
+      matchDescription.textContent = descriptions.get(selectedWorkload) ?? '';
+    }
+
+    workload.addEventListener('change', () => {
+      window.location.hash = workload.value ? 'find/' + workload.value : 'find';
+    });
+    window.addEventListener('hashchange', renderRoute);
+    renderRoute();
+  </script>
+</body>
+</html>
